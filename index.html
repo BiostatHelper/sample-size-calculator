@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Sample Size Calculator: Diagnostic Accuracy, Kappa, ICC, Prevalence | BiostatHelper</title>
+<meta name="description" content="Free sample size calculator for sensitivity and specificity (Buderer), Cohen's kappa, intraclass correlation (ICC) and prevalence studies. Gives a ready-to-paste justification paragraph with references for your ethics application or thesis. Checked against R.">
+<link rel="canonical" href="https://biostathelper.github.io/sample-size-calculator/">
+<meta property="og:title" content="Free Sample Size Calculator: Diagnostic Accuracy, Kappa, ICC, Prevalence">
+<meta property="og:description" content="Sample size for designs G*Power does not cover, plus a ready-to-paste ethics/thesis paragraph with references. Free, runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://biostathelper.github.io/sample-size-calculator/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3En%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"BiostatHelper Sample Size Calculator",
+ "url":"https://biostathelper.github.io/sample-size-calculator/","applicationCategory":"EducationalApplication",
+ "operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+ "description":"Sample size for diagnostic accuracy (sensitivity/specificity), Cohen's kappa, ICC and prevalence studies, with a ready-to-paste justification paragraph."}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Sample Size Calculator for Diagnostic Accuracy, Kappa, ICC and Prevalence</h1>
+    <p>For the study designs that G*Power does not cover. You get the number <strong>and</strong> a ready-to-paste paragraph with references for your ethics application, protocol or thesis.</p>
+    <ul class="badges">
+      <li>100% free, no sign-up</li><li>Runs in your browser, no data is sent</li><li>Formulas checked against R</li>
+    </ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" role="tablist" aria-label="Study design">
+    <button role="tab" id="tab-prev" aria-controls="p-prev" data-tab="prevalence">Prevalence<small>survey, one proportion</small></button>
+    <button role="tab" id="tab-diag" aria-controls="p-diag" data-tab="diagnostic">Diagnostic accuracy<small>sensitivity &amp; specificity</small></button>
+    <button role="tab" id="tab-kappa" aria-controls="p-kappa" data-tab="kappa">Cohen's kappa<small>agreement, yes/no rating</small></button>
+    <button role="tab" id="tab-icc" aria-controls="p-icc" data-tab="icc">ICC<small>reliability, numeric score</small></button>
+  </nav>
+
+  <!-- ===== Prevalence ===== -->
+  <section class="panel" id="p-prev" role="tabpanel" aria-labelledby="tab-prev" data-panel="prevalence">
+    <form class="card" autocomplete="off" onsubmit="return false">
+      <h2>Prevalence study</h2>
+      <p class="lead">Estimate how common something is (a disease, a habit, burnout...) with a chosen precision.</p>
+      <div class="field"><label for="prev-p">Expected prevalence</label>
+        <div class="unit" data-unit="%"><input type="number" id="prev-p" data-key="p" value="30" min="0.1" max="99.9" step="0.1"></div>
+        <span class="hint">From a previous study or a pilot. Don't know? Use 50% (it gives the largest sample).</span></div>
+      <div class="field"><label for="prev-d">Precision (margin of error, ±)</label>
+        <div class="unit" data-unit="pts"><input type="number" id="prev-d" data-key="d" value="5" min="0.1" max="50" step="0.1"></div>
+        <span class="hint">In percentage points. ±5 means the CI is about 25%–35% if the prevalence is 30%. When prevalence is below 10%, ±5 is too wide: use about half of the prevalence.</span></div>
+      <div class="row2">
+        <div class="field"><label for="prev-conf">Confidence level</label>
+          <select id="prev-conf" data-key="conf"><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select></div>
+        <div class="field"><label for="prev-nr">Expected non-response</label>
+          <div class="unit" data-unit="%"><input type="number" id="prev-nr" data-key="nr" value="10" min="0" max="90" step="1"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="prev-N">Population size (optional)</label>
+          <input type="number" id="prev-N" data-key="N" value="" min="1" step="1" placeholder="leave empty">
+          <span class="hint">Only if the whole population is small and known (e.g. 800 nurses in one hospital).</span></div>
+        <div class="field"><label for="prev-deff">Design effect (optional)</label>
+          <input type="number" id="prev-deff" data-key="deff" value="1" min="1" max="10" step="0.1">
+          <span class="hint">1 for simple random sampling. Cluster sampling: often 1.5–2.</span></div>
+      </div>
+    </form>
+    <div class="card result" id="r-prevalence" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== Diagnostic accuracy ===== -->
+  <section class="panel" id="p-diag" role="tabpanel" aria-labelledby="tab-diag" data-panel="diagnostic">
+    <form class="card" autocomplete="off" onsubmit="return false">
+      <h2>Diagnostic accuracy study</h2>
+      <p class="lead">Estimate the sensitivity and specificity of a test (scale, imaging, lab test, AI tool...) against a reference standard.</p>
+      <div class="row2">
+        <div class="field"><label for="diag-se">Expected sensitivity</label>
+          <div class="unit" data-unit="%"><input type="number" id="diag-se" data-key="se" value="90" min="1" max="99.9" step="0.1"></div></div>
+        <div class="field"><label for="diag-sp">Expected specificity</label>
+          <div class="unit" data-unit="%"><input type="number" id="diag-sp" data-key="sp" value="85" min="1" max="99.9" step="0.1"></div></div>
+      </div>
+      <div class="field"><label for="diag-prev">Prevalence of the condition in your sample</label>
+        <div class="unit" data-unit="%"><input type="number" id="diag-prev" data-key="prev" value="20" min="0.1" max="99.9" step="0.1"></div>
+        <span class="hint">The share of people in your study who will have the condition by the reference standard.</span></div>
+      <div class="row2">
+        <div class="field"><label for="diag-dse">Precision for sensitivity (±)</label>
+          <div class="unit" data-unit="pts"><input type="number" id="diag-dse" data-key="dse" value="5" min="0.5" max="50" step="0.5"></div></div>
+        <div class="field"><label for="diag-dsp">Precision for specificity (±)</label>
+          <div class="unit" data-unit="pts"><input type="number" id="diag-dsp" data-key="dsp" value="5" min="0.5" max="50" step="0.5"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="diag-conf">Confidence level</label>
+          <select id="diag-conf" data-key="conf"><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select></div>
+        <div class="field"><label for="diag-nr">Expected dropout / missing data</label>
+          <div class="unit" data-unit="%"><input type="number" id="diag-nr" data-key="nr" value="10" min="0" max="90" step="1"></div></div>
+      </div>
+    </form>
+    <div class="card result" id="r-diagnostic" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== Kappa ===== -->
+  <section class="panel" id="p-kappa" role="tabpanel" aria-labelledby="tab-kappa" data-panel="kappa">
+    <form class="card" autocomplete="off" onsubmit="return false">
+      <h2>Inter-rater agreement (kappa)</h2>
+      <p class="lead">Two or more raters give a yes/no rating to the same subjects. Show that their agreement is better than a minimum acceptable kappa.</p>
+      <div class="row2">
+        <div class="field"><label for="kappa-k1">Expected kappa</label>
+          <input type="number" id="kappa-k1" data-key="k1" value="0.6" min="0.01" max="0.99" step="0.01">
+          <span class="hint">What you expect (pilot or literature).</span></div>
+        <div class="field"><label for="kappa-k0">Minimum acceptable kappa</label>
+          <input type="number" id="kappa-k0" data-key="k0" value="0.4" min="0" max="0.98" step="0.01">
+          <span class="hint">Null hypothesis value. Must be lower than expected kappa.</span></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="kappa-p">Proportion of "yes" ratings</label>
+          <div class="unit" data-unit="%"><input type="number" id="kappa-p" data-key="p" value="30" min="1" max="99" step="1"></div>
+          <span class="hint">How often the trait is present.</span></div>
+        <div class="field"><label for="kappa-m">Number of raters</label>
+          <select id="kappa-m" data-key="m"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="kappa-alpha">Significance level (two-sided)</label>
+          <select id="kappa-alpha" data-key="alpha"><option value="0.05" selected>0.05</option><option value="0.01">0.01</option><option value="0.1">0.10</option></select></div>
+        <div class="field"><label for="kappa-power">Power</label>
+          <select id="kappa-power" data-key="power"><option value="80" selected>80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option></select></div>
+      </div>
+      <div class="field"><label for="kappa-nr">Expected dropout / unusable ratings</label>
+        <div class="unit" data-unit="%"><input type="number" id="kappa-nr" data-key="nr" value="0" min="0" max="90" step="1"></div></div>
+    </form>
+    <div class="card result" id="r-kappa" aria-live="polite"></div>
+  </section>
+
+  <!-- ===== ICC ===== -->
+  <section class="panel" id="p-icc" role="tabpanel" aria-labelledby="tab-icc" data-panel="icc">
+    <form class="card" autocomplete="off" onsubmit="return false">
+      <h2>Reliability study (ICC)</h2>
+      <p class="lead">Numeric measurements repeated by raters or over time (test-retest, inter-rater, intra-rater reliability).</p>
+      <div class="seg" role="radiogroup" aria-label="Approach">
+        <label><input type="radio" name="icc-mode" data-key="mode" value="test" checked>Test against a minimum ICC</label>
+        <label><input type="radio" name="icc-mode" data-key="mode" value="ci">Estimate ICC with a CI width</label>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="icc-r1">Expected ICC</label>
+          <input type="number" id="icc-r1" data-key="r1" value="0.8" min="0.01" max="0.99" step="0.01"></div>
+        <div class="field" data-mode="test"><label for="icc-r0">Minimum acceptable ICC</label>
+          <input type="number" id="icc-r0" data-key="r0" value="0.6" min="0" max="0.98" step="0.01">
+          <span class="hint">Null hypothesis value.</span></div>
+        <div class="field" data-mode="ci"><label for="icc-w">Total width of the CI</label>
+          <input type="number" id="icc-w" data-key="w" value="0.2" min="0.02" max="1" step="0.01">
+          <span class="hint">0.20 means about ±0.10.</span></div>
+      </div>
+      <div class="field"><label for="icc-k">Ratings per subject (k)</label>
+        <input type="number" id="icc-k" data-key="k" value="2" min="2" max="20" step="1">
+        <span class="hint">Number of raters, or number of repeated measurements (test-retest: 2).</span></div>
+      <div class="row2" data-mode="test">
+        <div class="field"><label for="icc-alpha">Significance level</label>
+          <select id="icc-alpha" data-key="alpha"><option value="0.05" selected>0.05</option><option value="0.01">0.01</option><option value="0.1">0.10</option></select></div>
+        <div class="field"><label for="icc-tails">Test</label>
+          <select id="icc-tails" data-key="tails"><option value="2" selected>two-sided</option><option value="1">one-sided</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="field" data-mode="test"><label for="icc-power">Power</label>
+          <select id="icc-power" data-key="power"><option value="80" selected>80%</option><option value="85">85%</option><option value="90">90%</option><option value="95">95%</option></select></div>
+        <div class="field" data-mode="ci"><label for="icc-conf">Confidence level</label>
+          <select id="icc-conf" data-key="conf"><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select></div>
+        <div class="field"><label for="icc-nr">Expected dropout</label>
+          <div class="unit" data-unit="%"><input type="number" id="icc-nr" data-key="nr" value="10" min="0" max="90" step="1"></div></div>
+      </div>
+    </form>
+    <div class="card result" id="r-icc" aria-live="polite"></div>
+  </section>
+
+  <section class="info">
+    <div class="card">
+      <h2>Which one do I need?</h2>
+      <dl>
+        <dt>"How common is X in my population?"</dt><dd>Prevalence. One group, one percentage.</dd>
+        <dt>"How good is my test or scale at finding the disease?"</dt><dd>Diagnostic accuracy. You compare a test with a reference standard (gold standard).</dd>
+        <dt>"Do two doctors agree when they say yes/no?"</dt><dd>Kappa. Categorical (yes/no) ratings by 2 to 6 raters.</dd>
+        <dt>"Is my measurement reliable?"</dt><dd>ICC. Numeric scores measured twice or by several raters.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Good to know</h2>
+      <dl>
+        <dt>Why not G*Power?</dt><dd>G*Power is great for t-tests, ANOVA and regression, but it has no module for sensitivity/specificity, kappa or ICC.</dd>
+        <dt>Where do the expected values come from?</dt><dd>From a published study in a similar population, or a small pilot. Write the source in the paragraph: ethics committees ask for it.</dd>
+        <dt>Can I trust the numbers?</dt><dd>Each formula follows the original paper and gives the same result as a well-known R package. See the <a href="https://github.com/BiostatHelper/sample-size-calculator/blob/main/VALIDATION.md">validation report</a>. Still, ask your supervisor or statistician to check your inputs.</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Made by <strong>BiostatHelper</strong>, a biostatistics lecturer. I answer stats questions on Reddit as <a href="https://www.reddit.com/user/joserco/">u/joserco</a>.</div>
+    <div class="links">
+      <a href="https://shopifea.gumroad.com/l/free-which-statistical-test?utm_source=calculator">Free PDF: Which statistical test should I use?</a>
+      <a href="https://github.com/BiostatHelper?utm_source=calculator">More free stats resources (R scripts, cheat sheets)</a>
+      <a href="https://shopifea.gumroad.com/?utm_source=calculator">Thesis &amp; publishing kits</a>
+      <a href="https://github.com/BiostatHelper/sample-size-calculator">Source code &amp; validation</a>
+    </div>
+    <div>This tool is for planning and teaching. It does not replace advice from your supervisor or a statistician. Everything is calculated in your browser; nothing you type is stored or sent. MIT License.</div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
