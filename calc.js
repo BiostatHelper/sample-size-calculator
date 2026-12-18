@@ -93,6 +93,31 @@
     };
   }
 
+  // Recruitment plan for a prevalence survey: how many people to invite after non-response,
+  // with a feasibility check when the population is finite. You cannot invite more people than
+  // exist: if n / (1 - non-response) is larger than N, the plan is flagged as not feasible and
+  // the function reports what inviting everyone would give instead.
+  function prevalencePlan(o) {
+    var r = prevalence(o);
+    var nr = o.nonresponsePct > 0 ? o.nonresponsePct : 0;
+    var invite = inflate(r.n, nr);
+    var plan = { calc: r, invite: invite, feasible: true, census: !!(r.fpc && invite === o.N) };
+    if (r.fpc && invite > o.N) {
+      var expected = o.N * (1 - nr / 100);          // responses expected if everyone is invited
+      var m = Math.floor(expected + 1e-9);
+      plan.feasible = false;
+      plan.census = false;
+      plan.expectedResponses = expected;
+      plan.neededResponseRate = r.n / o.N;          // response rate that would reach n
+      plan.reachableMargin = null;                  // margin of error with m responses out of N
+      if (o.N > 1 && m >= 2) {
+        // inverse of the sample size formula above (design effect and finite population included)
+        plan.reachableMargin = r.z * Math.sqrt(o.p * (1 - o.p) * r.deff * (o.N - m) / (m * (o.N - 1)));
+      }
+    }
+    return plan;
+  }
+
   // ---------- 2. Diagnostic accuracy: sensitivity and specificity (Buderer 1996) ----------
   // cases needed     = z^2 Se (1-Se) / dSe^2 ; total for sensitivity = cases / prevalence
   // non-cases needed = z^2 Sp (1-Sp) / dSp^2 ; total for specificity = non-cases / (1 - prevalence)
@@ -113,7 +138,7 @@
     };
   }
 
-  // ---------- 3. Cohen's kappa, binary rating, 2-6 raters (Donner & Eliasziw 1992) ----------
+  // ---------- 3. Kappa for inter-rater agreement, binary rating, 2-6 raters (Donner & Eliasziw 1992) ----------
   // Same method as kappaSize::PowerBinary. Under the common-correlation model, the probability
   // that j of the m raters say "positive" is
   //   P_j(kappa) = (1 - kappa) C(m,j) p^j (1-p)^(m-j) + kappa [ (1-p) if j = 0 ; p if j = m ; else 0 ].
@@ -206,7 +231,7 @@
 
   return {
     qnorm: qnorm, pnorm: pnorm, roundUp: roundUp, inflate: inflate,
-    prevalence: prevalence, diagnostic: diagnostic,
+    prevalence: prevalence, prevalencePlan: prevalencePlan, diagnostic: diagnostic,
     kappaCellProbs: kappaCellProbs, chisq1Ncp: chisq1Ncp, kappaSizeNcp: kappaSizeNcp, kappa: kappa,
     iccTest: iccTest, iccPrecision: iccPrecision
   };

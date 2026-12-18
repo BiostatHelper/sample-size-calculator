@@ -45,19 +45,25 @@
     var box = document.getElementById('r-' + tab);
     if (out.error) { box.innerHTML = '<div class="error">' + esc(out.error) + '</div>'; return; }
     var html = '<div class="big">';
-    out.big.forEach(function (b) { html += '<div class="num"><b>' + n0(b[0]) + '</b><span>' + esc(b[1]) + '</span></div>'; });
+    out.big.forEach(function (b) { html += '<div class="num' + (b[2] ? ' ' + b[2] : '') + '"><b>' + n0(b[0]) + '</b><span>' + esc(b[1]) + '</span></div>'; });
     html += '</div>';
-    (out.notes || []).forEach(function (t) { html += '<p class="note">' + t + '</p>'; });
+    (out.notes || []).forEach(function (t, i) { html += '<p class="' + (out.blocked && i === 0 ? 'error' : 'note') + '">' + t + '</p>'; });
     html += '<ul class="steps">' + out.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>';
-    html += '<div class="para-head"><h3>Paste into your ethics application or thesis</h3>' +
-      '<button type="button" class="copy" data-copy="para">Copy text</button></div>';
-    html += '<div class="para" id="para-' + tab + '">' + markPlaceholders(out.para) + '\n\nReferences\n' +
-      out.refs.map(function (r) { return esc(r); }).join('\n') + '</div>';
-    html += '<p class="note">Replace the <span class="ph">[highlighted parts]</span> with your own details before you paste.</p>';
+    if (out.blocked) {
+      // The plan cannot be carried out, so no paragraph is offered for pasting.
+      html += '<div class="para-head"><h3>Paste into your ethics application or thesis</h3></div>';
+      html += '<div class="error" id="para-' + tab + '-blocked">' + out.blocked + '</div>';
+    } else {
+      html += '<div class="para-head"><h3>Paste into your ethics application or thesis</h3>' +
+        '<button type="button" class="copy" data-copy="para">Copy text</button></div>';
+      html += '<div class="para" id="para-' + tab + '">' + markPlaceholders(out.para) + '\n\nReferences\n' +
+        out.refs.map(function (r) { return esc(r); }).join('\n') + '</div>';
+      html += '<p class="note">Replace the <span class="ph">[highlighted parts]</span> with your own details before you paste.</p>';
+    }
     html += '<div class="para-head"><span></span><button type="button" class="copy ghost" data-copy="link">Copy link to this calculation</button></div>';
     html += '<details><summary>Method details</summary>' + out.method + '</details>';
     box.innerHTML = html;
-    box._plain = out.para + '\n\nReferences\n' + out.refs.join('\n');
+    box._plain = out.blocked ? '' : out.para + '\n\nReferences\n' + out.refs.join('\n');
   }
 
   // ---------- 1. Prevalence ----------
@@ -69,12 +75,17 @@
     Object.keys(bad).forEach(function (k) { markBad('prevalence', k, bad[k]); });
     if (Object.keys(bad).some(function (k) { return bad[k]; }))
       return { error: 'Please check the highlighted fields. Prevalence and precision must be between 0 and 100, population size a whole number, design effect 1 or more, non-response below 90%.' };
-    var r = SS.prevalence({ p: p / 100, d: d / 100, conf: conf / 100, N: N, deff: deff });
-    var nFinal = SS.inflate(r.n, nr);
+    var plan = SS.prevalencePlan({ p: p / 100, d: d / 100, conf: conf / 100, N: N, deff: deff, nonresponsePct: nr });
+    var r = plan.calc, nFinal = plan.invite;
     var notes = [];
-    if (d >= p || d >= 100 - p) notes.push('<strong>Check your precision:</strong> ±' + trimNum(d) + ' points is as large as the prevalence itself, so the confidence interval would reach 0% or 100%. A smaller value (about half of the prevalence) is usually expected.');
-    else if (p < 10 && d > p / 2) notes.push('<strong>Tip:</strong> with a prevalence below 10%, a precision of about half the prevalence (here \u00b1' + trimNum(p / 2) + ' points) is usually expected.');
-    if (N !== null && r.n > N) notes.push('The sample is larger than the population. Consider including the whole population.');
+    var askQ = ' Check whether this is precise enough for your research question.';
+    if (d >= p) notes.push('<strong>Check your margin of error:</strong> \u00b1' + trimNum(d) + ' points is ' + (d > p ? 'larger than' : 'as large as') +
+      ' the expected prevalence itself (' + pct(p) + '), so the interval would reach down to 0%.' + askQ);
+    else if (d >= 100 - p) notes.push('<strong>Check your margin of error:</strong> \u00b1' + trimNum(d) + ' points is ' + (d > 100 - p ? 'larger than' : 'as large as') +
+      ' the distance from ' + pct(p) + ' to 100%, so the interval would reach 100%.' + askQ);
+    else if (Math.min(p, 100 - p) < 10) notes.push('With an expected prevalence of ' + pct(p) + ', a margin of \u00b1' + trimNum(d) + ' points gives an interval from about ' +
+      trimNum(p - d) + '% to ' + trimNum(p + d) + '%.' + askQ);
+    if (plan.feasible && r.fpc && r.n === N) notes.push('The required sample is your whole population (a census).');
     var steps = ['n\u2080 = z\u00b2 \u00b7 p(1 \u2212 p) / d\u00b2 = ' + r.z.toFixed(3) + '\u00b2 \u00d7 ' + trimNum(p / 100) + ' \u00d7 ' + trimNum(1 - p / 100) +
       ' / ' + trimNum(d / 100) + '\u00b2 = ' + d1(r.n0raw) + ' \u2192 <b>' + n0(r.n0) + '</b>'];
     var para = 'The sample size was calculated with the formula for estimating a single proportion, n = z\u00b2p(1 \u2212 p)/d\u00b2 (Lwanga & Lemeshow, 1991). ' +
@@ -88,14 +99,36 @@
       steps.push('Finite population correction, N = ' + n0(N) + ': n = n\u2032 / (1 + (n\u2032 \u2212 1)/N) = ' + d1(r.nRaw) + ' \u2192 <b>' + n0(r.n) + '</b>');
       para += ' After the finite population correction for a population of ' + n0(N) + ' [population description], the required sample size was ' + n0(r.n) + '.';
     }
-    if (nr > 0) {
-      steps.push('Non-response ' + pct(nr) + ': ' + n0(r.n) + ' / (1 \u2212 ' + trimNum(nr / 100) + ') \u2192 <b>' + n0(nFinal) + '</b>');
-      para += ' Allowing for an expected non-response rate of ' + pct(nr) + ', ' + n0(nFinal) + ' participants will be invited.';
-    }
     var big = [[r.n, 'minimum sample size']];
-    if (nr > 0) big.push([nFinal, 'to invite (with ' + pct(nr) + ' non-response)']);
+    var blocked = null;
+    if (!plan.feasible) {
+      // More invitations would be needed than there are people. Do not offer a number to invite
+      // or a paragraph: show what inviting everyone would give and what has to change.
+      var exp = plan.expectedResponses;
+      var rate = Math.ceil(plan.neededResponseRate * 1000 - 1e-9) / 10;
+      var warn = '<strong>This plan does not fit your population.</strong> You need ' + n0(r.n) + ' completed responses. If you invite all ' + n0(N) +
+        ' eligible people and ' + pct(100 - nr) + ' respond, you can expect about ' + d1(exp) + ' responses. Reaching the target requires a response rate of at least ' + trimNum(rate) + '%.';
+      if (plan.reachableMargin !== null) {
+        var reachPts = Math.ceil(plan.reachableMargin * 1000 - 1e-9) / 10;
+        if (reachPts < 50) warn += ' With ' + n0(Math.floor(exp + 1e-9)) + ' responses, the margin of error would be about \u00b1' + trimNum(reachPts) + ' points instead of \u00b1' + trimNum(d) + '.';
+      }
+      warn += ' Review your recruitment plan or margin of error before using this calculation in your protocol.';
+      notes.unshift(warn);
+      steps.push('Non-response ' + pct(nr) + ': inviting all ' + n0(N) + ' people gives about ' + d1(exp) + ' responses, fewer than the <b>' + n0(r.n) + '</b> needed');
+      big = [[r.n, 'completed responses needed'], [Math.round(exp * 10) / 10, 'responses expected if all ' + n0(N) + ' are invited', 'warn']];
+      blocked = 'There is no paragraph to paste for this plan, because it cannot be carried out as written. Change the margin of error, the expected non-response or your recruitment plan until the number to invite fits your population.';
+    } else if (nr > 0) {
+      steps.push('Non-response ' + pct(nr) + ': ' + n0(r.n) + ' / (1 \u2212 ' + trimNum(nr / 100) + ') \u2192 <b>' + n0(nFinal) + '</b>');
+      if (plan.census) {
+        para += ' Allowing for an expected non-response rate of ' + pct(nr) + ', all ' + n0(N) + ' members of the population will be invited.';
+        big.push([nFinal, 'to invite: your whole population']);
+      } else {
+        para += ' Allowing for an expected non-response rate of ' + pct(nr) + ', ' + n0(nFinal) + ' participants will be invited.';
+        big.push([nFinal, 'to invite (with ' + pct(nr) + ' non-response)']);
+      }
+    }
     return {
-      big: big, notes: notes, steps: steps, para: para, refs: [REF.lwanga],
+      big: big, notes: notes, steps: steps, para: para, refs: [REF.lwanga], blocked: blocked,
       method: '<p>Normal-approximation (Wald) formula for one proportion: n = z\u00b2p(1\u2212p)/d\u00b2, where d is the half-width of the confidence interval. ' +
         'It gives the same n as <code>presize::prec_prop(p, conf.width = 2d, method = "wald")</code> in R. ' +
         'Design effect multiplies n. The finite population correction is n\u2032/(1 + (n\u2032\u22121)/N), which is the same as the common formula n = N z\u00b2pq / (d\u00b2(N\u22121) + z\u00b2pq). Results are rounded up.</p>'
@@ -175,6 +208,8 @@
       big: big, notes: notes, steps: steps, para: para, refs: [REF.donner, REF.kappasize],
       method: '<p>Hypothesis test H\u2080: \u03ba = \u03ba\u2080 against H\u2081: \u03ba = \u03ba\u2081 for a yes/no rating, using the common-correlation model and a chi-square goodness-of-fit test (Donner & Eliasziw, 1992). ' +
         'Gives the same n as <code>kappaSize::PowerBinary(kappa0, kappa1, props, raters, alpha, power)</code> in R. Results are rounded up.</p>' +
+        '<p>With two raters this is the usual way to plan a study that will report Cohen\u2019s kappa; it assumes that both raters say \u201cyes\u201d about equally often. ' +
+        'With 3 to 6 raters the statistic is a multi-rater kappa, not Cohen\u2019s kappa, so analyse the data with a multi-rater method (for example Fleiss\u2019 kappa).</p>' +
         '<p>For ratings with 3 or more categories, use <code>kappaSize::Power3Cats()</code> (and similar) in R; this page covers yes/no ratings only.</p>'
     };
   }
@@ -307,6 +342,7 @@
       if (!btn) return;
       var box = btn.closest('.result');
       var text = btn.dataset.copy === 'link' ? location.href.split('#')[0] + '#' + stateString(current) : box._plain;
+      if (!text) return;
       copyText(text).then(function () { toast(btn.dataset.copy === 'link' ? 'Link copied' : 'Text copied'); },
         function () { toast('Could not copy. Please select the text and copy it.'); });
     });
