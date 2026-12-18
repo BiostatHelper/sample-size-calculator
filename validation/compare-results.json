@@ -1,0 +1,50 @@
+[
+  {
+    "test": "qnorm vs R qnorm()",
+    "rows": 23,
+    "mismatches": 0,
+    "maxAbsDiff": 8.881784197001252e-16
+  },
+  {
+    "test": "Prevalence vs presize::prec_prop (wald) + FPC",
+    "rows": 1296,
+    "mismatches": 0,
+    "maxRelDiffRaw": 4.8026493753659796e-15
+  },
+  {
+    "test": "Diagnostic vs presize::prec_sens/prec_spec (wald)",
+    "rows": 3240,
+    "mismatches": 0,
+    "maxRelDiffRaw": 4.4859341192607994e-15
+  },
+  {
+    "test": "Kappa vs kappaSize::PowerBinary (as the package prints it)",
+    "rows": 4050,
+    "mismatches": 0,
+    "maxRelDiffRaw": 8.759419308193044e-13
+  },
+  {
+    "test": "Kappa, exact non-centrality (uniroot in R)",
+    "rows": 4050,
+    "mismatches": 0,
+    "maxRelDiffRaw": 8.7792195705633e-13
+  },
+  {
+    "test": "Info: kappaSize printed n vs exact root",
+    "rows": 4050,
+    "mismatches": 0,
+    "note": "4 rows differ by 1 subject (package search tolerance)"
+  },
+  {
+    "test": "ICC test vs ICC.Sample.Size::calculateIccSampleSize",
+    "rows": 1480,
+    "mismatches": 0,
+    "maxRelDiffRaw": 4.786451739962307e-15
+  },
+  {
+    "test": "ICC precision vs presize::prec_icc (Bonett)",
+    "rows": 675,
+    "mismatches": 0,
+    "maxRelDiffRaw": 4.646378876569957e-15
+  }
+]
