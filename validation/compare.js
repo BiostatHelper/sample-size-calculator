@@ -65,6 +65,58 @@ check('ICC precision vs presize::prec_icc (Bonett)', readCsv('ref_icc_ci.csv'), 
   return { n: o.n, refN: r.n, raw: o.nRaw + o.adj, refRaw: r.nraw };
 });
 
+// ---- Recruitment plan for a finite population (prevalence tab) ----
+// You cannot invite more people than the population holds. Checks: (1) the plan is flagged when
+// n / (1 - non-response) > N, (2) in that case the expected responses really are below n,
+// (3) the "reachable margin" the page suggests gives a plan that fits when it is entered.
+(function () {
+  var bad = [], cases = 0, flagged = 0, suggested = 0;
+  [0.02, 0.05, 0.1, 0.3, 0.5, 0.8, 0.95].forEach(function (p) {
+    [0.01, 0.02, 0.03, 0.05, 0.1].forEach(function (d) {
+      [0.9, 0.95, 0.99].forEach(function (conf) {
+        [null, 2, 10, 50, 100, 250, 800, 5000].forEach(function (N) {
+          [1, 1.5, 2].forEach(function (deff) {
+            [0, 5, 10, 20, 30, 50, 75].forEach(function (nr) {
+              cases++;
+              var o = { p: p, d: d, conf: conf, N: N, deff: deff, nonresponsePct: nr };
+              var q = SS.prevalencePlan(o), n = q.calc.n;
+              var ok = q.invite === SS.inflate(n, nr);
+              if (N === null) ok = ok && q.feasible;
+              else ok = ok && (q.feasible === (q.invite <= N)) && n <= N;
+              if (!q.feasible) {
+                flagged++;
+                ok = ok && q.expectedResponses < n && q.neededResponseRate > 1 - nr / 100 - 1e-12;
+                if (q.reachableMargin !== null) {
+                  var dSug = Math.ceil(q.reachableMargin * 1000 - 1e-9) / 1000;   // as shown on the page
+                  if (dSug < 0.5) {
+                    suggested++;
+                    var q2 = SS.prevalencePlan({ p: p, d: dSug, conf: conf, N: N, deff: deff, nonresponsePct: nr });
+                    ok = ok && q2.feasible && dSug >= d;
+                  }
+                }
+              }
+              if (!ok) bad.push(o);
+            });
+          });
+        });
+      });
+    });
+  });
+  if (bad.length) { allOk = false; console.log('plan mismatches:', JSON.stringify(bad.slice(0, 5))); }
+  report.push({ test: 'Prevalence recruitment plan: never more invitations than people', rows: cases, mismatches: bad.length,
+    note: flagged + ' plans flagged as not feasible; ' + suggested + ' suggested margins re-checked' });
+
+  // The three scenarios from the 18 Dec 2026 review (30% prevalence, +-5 points, 95%)
+  function plan(N, nr) { return SS.prevalencePlan({ p: 0.3, d: 0.05, conf: 0.95, N: N, deff: 1, nonresponsePct: nr }); }
+  var a = plan(100, 30), b = plan(100, 20), c = plan(null, 10);
+  var okA = a.calc.n === 77 && !a.feasible && Math.abs(a.expectedResponses - 70) < 1e-9 && Math.abs(a.neededResponseRate - 0.77) < 1e-12;
+  var okB = b.calc.n === 77 && b.feasible && b.invite === 97;
+  var okC = c.calc.n === 323 && c.feasible && c.invite === 359;
+  if (!(okA && okB && okC)) allOk = false;
+  report.push({ test: 'Review scenarios: N=100 & 30% non-response flagged; 20% -> 77/97; no N, 10% -> 323/359', rows: 3,
+    mismatches: [okA, okB, okC].filter(function (x) { return !x; }).length });
+}());
+
 console.table(report);
 fs.writeFileSync(path.join(__dirname, 'compare-results.json'), JSON.stringify(report, null, 2));
 console.log(allOk ? 'ALL CHECKS PASSED' : 'SOME CHECKS FAILED');

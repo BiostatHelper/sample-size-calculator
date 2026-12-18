@@ -55,6 +55,24 @@ Monte Carlo standard error ≈ 0.003. The method is a large-sample approximation
 
 **Prevalence and diagnostic accuracy** use closed formulas (the Wald confidence interval has exactly the requested half-width at the expected value), so no simulation is needed.
 
+## 4. Recruitment plan in a small population (added 18 December 2026)
+
+A review found that with a population of 100, 30% expected non-response and 77 required responses, the page told the user to invite 110 people. The arithmetic (77 / 0.70) was right, but you cannot invite more people than exist. The page now flags such plans, shows what inviting everyone would give, and offers no paragraph to paste.
+
+| Check | Cases | Failures |
+|---|---:|---:|
+| The plan is flagged exactly when the number to invite is larger than the population (7,606 flagged plans) | 17,640 | 0 |
+| For every flagged plan, the expected responses are below the required n | 7,606 | 0 |
+| The reachable margin of error shown in the warning, when entered, gives a plan that fits | 5,541 | 0 |
+
+The three scenarios from the review (prevalence 30%, ±5 points, 95%):
+
+| Population | Non-response | Page shows |
+|---:|---:|---|
+| 100 | 30% | 77 responses needed, about 70 expected if all 100 are invited, response rate of at least 77% required; no number to invite, no paragraph |
+| 100 | 20% | 77 responses, 97 to invite |
+| not given | 10% | 323 responses, 359 to invite |
+
 ## How to reproduce
 
 ```

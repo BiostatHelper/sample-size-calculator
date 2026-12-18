@@ -14,12 +14,16 @@ No sign-up. Nothing you type leaves your browser.
 |---|---|---|---|
 | Prevalence | "How common is burnout among nurses?" | Lwanga & Lemeshow (1991), optional design effect and finite population correction | `presize::prec_prop(method = "wald")` |
 | Diagnostic accuracy | "How sensitive and specific is this screening scale?" | Buderer (1996) | `presize::prec_sens()`, `prec_spec()` |
-| Cohen's kappa (yes/no, 2–6 raters) | "Do two radiologists agree?" | Donner & Eliasziw (1992) | `kappaSize::PowerBinary()` |
+| Kappa for inter-rater agreement (yes/no, 2–6 raters; Cohen's kappa when there are two) | "Do two radiologists agree?" | Donner & Eliasziw (1992) | `kappaSize::PowerBinary()` |
 | ICC | "Is this measurement reliable (test-retest, inter-rater)?" | Walter, Eliasziw & Donner (1998); Bonett (2002) | `ICC.Sample.Size::calculateIccSampleSize()`, `presize::prec_icc()` |
 
 ## Is it correct?
 
 Yes, and you can check it. The calculator gives exactly the same n as the R code of these packages in **all 10,741 test cases**, and the achieved power was checked with exact calculations and simulations. Details: [VALIDATION.md](VALIDATION.md). To check it on your own computer, run [`validation/check-with-R-packages.R`](validation/check-with-R-packages.R) in R.
+
+## Small populations
+
+If you enter a population size, the calculator checks that the plan fits: it never tells you to invite more people than the population holds. When the expected non-response makes the target impossible, it shows what inviting everyone would give and does not offer a paragraph to paste.
 
 ## Share a calculation
 

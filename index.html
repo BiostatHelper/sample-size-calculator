@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free Sample Size Calculator: Diagnostic Accuracy, Kappa, ICC, Prevalence | BiostatHelper</title>
-<meta name="description" content="Free sample size calculator for sensitivity and specificity (Buderer), Cohen's kappa, intraclass correlation (ICC) and prevalence studies. Gives a ready-to-paste justification paragraph with references for your ethics application or thesis. Checked against R.">
+<meta name="description" content="Free sample size calculator for sensitivity and specificity (Buderer), kappa for inter-rater agreement (Cohen's kappa with two raters, up to six raters), intraclass correlation (ICC) and prevalence studies. Gives a ready-to-paste justification paragraph with references for your ethics application or thesis. Checked against R.">
 <link rel="canonical" href="https://biostathelper.github.io/sample-size-calculator/">
 <meta property="og:title" content="Free Sample Size Calculator: Diagnostic Accuracy, Kappa, ICC, Prevalence">
 <meta property="og:description" content="Sample size for designs G*Power does not cover, plus a ready-to-paste ethics/thesis paragraph with references. Free, runs in your browser.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://biostathelper.github.io/sample-size-calculator/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3En%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"BiostatHelper Sample Size Calculator",
  "url":"https://biostathelper.github.io/sample-size-calculator/","applicationCategory":"EducationalApplication",
  "operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
- "description":"Sample size for diagnostic accuracy (sensitivity/specificity), Cohen's kappa, ICC and prevalence studies, with a ready-to-paste justification paragraph."}
+ "description":"Sample size for diagnostic accuracy (sensitivity/specificity), kappa for inter-rater agreement, ICC and prevalence studies, with a ready-to-paste justification paragraph."}
 </script>
 </head>
 <body>
@@ -34,7 +34,7 @@
   <nav class="tabs" role="tablist" aria-label="Study design">
     <button role="tab" id="tab-prev" aria-controls="p-prev" data-tab="prevalence">Prevalence<small>survey, one proportion</small></button>
     <button role="tab" id="tab-diag" aria-controls="p-diag" data-tab="diagnostic">Diagnostic accuracy<small>sensitivity &amp; specificity</small></button>
-    <button role="tab" id="tab-kappa" aria-controls="p-kappa" data-tab="kappa">Cohen's kappa<small>agreement, yes/no rating</small></button>
+    <button role="tab" id="tab-kappa" aria-controls="p-kappa" data-tab="kappa">Kappa<small>inter-rater agreement, yes/no</small></button>
     <button role="tab" id="tab-icc" aria-controls="p-icc" data-tab="icc">ICC<small>reliability, numeric score</small></button>
   </nav>
 
@@ -48,7 +48,7 @@
         <span class="hint">From a previous study or a pilot. Don't know? Use 50% (it gives the largest sample).</span></div>
       <div class="field"><label for="prev-d">Precision (margin of error, ±)</label>
         <div class="unit" data-unit="pts"><input type="number" id="prev-d" data-key="d" value="5" min="0.1" max="50" step="0.1"></div>
-        <span class="hint">In percentage points. ±5 means the CI is about 25%–35% if the prevalence is 30%. When prevalence is below 10%, ±5 is too wide: use about half of the prevalence.</span></div>
+        <span class="hint">In percentage points. ±5 means the CI is about 25%–35% if the prevalence is 30%. For a low prevalence, check whether the margin is small enough for your research question: at 5% prevalence, ±5 points is as large as the estimate itself.</span></div>
       <div class="row2">
         <div class="field"><label for="prev-conf">Confidence level</label>
           <select id="prev-conf" data-key="conf"><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select></div>
@@ -175,14 +175,14 @@
       <dl>
         <dt>"How common is X in my population?"</dt><dd>Prevalence. One group, one percentage.</dd>
         <dt>"How good is my test or scale at finding the disease?"</dt><dd>Diagnostic accuracy. You compare a test with a reference standard (gold standard).</dd>
-        <dt>"Do two doctors agree when they say yes/no?"</dt><dd>Kappa. Categorical (yes/no) ratings by 2 to 6 raters.</dd>
+        <dt>"Do two doctors agree when they say yes/no?"</dt><dd>Kappa. Yes/no ratings by 2 to 6 raters (with two raters: Cohen's kappa).</dd>
         <dt>"Is my measurement reliable?"</dt><dd>ICC. Numeric scores measured twice or by several raters.</dd>
       </dl>
     </div>
     <div class="card">
       <h2>Good to know</h2>
       <dl>
-        <dt>Why not G*Power?</dt><dd>G*Power is great for t-tests, ANOVA and regression, but it has no module for sensitivity/specificity, kappa or ICC.</dd>
+        <dt>Why not G*Power?</dt><dd>G*Power is built for hypothesis tests (t-tests, ANOVA, regression, one proportion against a fixed value). It has no module for kappa or ICC, and it does not give a sample size for a chosen margin of error, which is what prevalence and sensitivity/specificity studies need.</dd>
         <dt>Where do the expected values come from?</dt><dd>From a published study in a similar population, or a small pilot. Write the source in the paragraph: ethics committees ask for it.</dd>
         <dt>Can I trust the numbers?</dt><dd>Each formula follows the original paper and gives the same result as a well-known R package. See the <a href="https://github.com/BiostatHelper/sample-size-calculator/blob/main/VALIDATION.md">validation report</a>. Still, ask your supervisor or statistician to check your inputs.</dd>
       </dl>
@@ -203,7 +203,7 @@
   </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="calc.js"></script>
-<script src="app.js"></script>
+<script src="calc.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
