@@ -40,10 +40,10 @@ Every input is saved in the page address. Press **Copy link to this calculation*
 
 ## More free stats help
 
-- 📄 [Which statistical test should I use? (free 1-page PDF)](https://shopifea.gumroad.com/l/free-which-statistical-test?utm_source=github)
+- 📄 [Which statistical test should I use? (cheat sheet)](https://github.com/BiostatHelper/statistics-cheat-sheets/blob/main/which-test.md)
 - 💻 [Free R scripts that also write the APA results sentence](https://github.com/BiostatHelper/free-stats-r-examples)
 - 🧭 [All free resources](https://github.com/BiostatHelper)
-- 🌐 [My website: free downloads and study guides](https://biostathelper.github.io/)
+- 🌐 [My website: free tools and help pages](https://biostathelper.github.io/)
 
 Made by **[BiostatHelper](https://biostathelper.github.io/)**, a biostatistics lecturer who answers stats questions on Reddit as [u/joserco](https://www.reddit.com/user/joserco/).
 
